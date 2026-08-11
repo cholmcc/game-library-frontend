@@ -127,57 +127,25 @@
         msg = "Invalid filename.";
       }
 
-      const ext = extension(file.name);
-
-      const version = await extractVersion(file);
+      // const ext     = extension(file.name);
+      // const version = await extractVersion(file);
+      const info    = fileContentVersion(file);
+      const ext     = info.type;
+      const version = info.version;
+      
       if (version !== null) {
         // we found moduledata
 
-        if (version !== release.version) {
-          let vtype = null;
-
-          switch (ext) {
-          case 'vmod':
-            vtype = 'Module';
-            break;
-          case 'vsav':
-            vtype = 'Save';
-            break;
-          case 'vlog':
-            vtype = 'Log';
-            break;
-          }
-
-          if (vtype !== null) {
-            // modules, saves, logs must match the version of their release
-            msg = `${vtype} version ${version} does not equal release version ${release.version}.`;
-          }
+        if (version !== release.version && ext !== null && ext !== 'Extension') {
+          msg = `${ext} version ${version} does not match the release version ${release.version}.`;
         }
       }
       else {
         // we found no moduledata
         // this is an error for modules, extensions, logs, saves
 
-        let vtype = null;
-
-        switch (ext) {
-        case 'vmod':
-          vtype = 'module';
-          break;
-        case 'vmdx':
-          vtype = 'extension';
-          break;
-        case 'vsav':
-          vtype = 'save';
-          break;
-        case 'vlog':
-          vtype = 'log';
-          break;
-        }
-
-        if (vtype !== null) {
-          // this is a vassal type, should have moduledata
-          msg = `No version found in ${vtype} file.`;
+        if (ext !== null) {
+            msg = `No version found in ${ext} file.`;
         }
       }
     }

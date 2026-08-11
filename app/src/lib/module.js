@@ -20,7 +20,7 @@ async function dumpFile(zipfile, filename) {
   const entry = await getFileEntry(zipreader, filename);
   return await entry?.getData(new TextWriter());
 }
-
+        
 function versionInModuledata(md) {
   const parser = new DOMParser();
   const doc = parser.parseFromString(md, 'application/xml');
@@ -42,4 +42,27 @@ function versionInModuledata(md) {
 export async function extractVersion(zipfile) {
   const md = await dumpFile(zipfile, 'moduledata');
   return md ? versionInModuledata(md) : null;
+}
+
+export async function fileContentVersion(zipfile) {
+    const reader    = new BlobReader(zipfile);
+    const zipreader = new ZipReader(reader);
+    const mod       = await getFileEntry(zipreader, 'moduledata');
+    version         = null;
+    
+    if (mod) {
+        version = versionInModuledata(mod.getData(new TextWriter()));
+    }
+    
+    if (await getFileEntry(zipreader, 'extensiondata')) {
+        return {type: 'Extension', version: version};
+    }
+    if (await getFileEntry(zipreader, 'buildFile.xml') ||
+        await getFileEntry(zipreader, 'buildFile')) {
+        return {type: 'Module' ,version: version};
+    }
+    if (await getFileEntry(zipreader, 'savedata')) {
+        return {type: 'Save or Log', version: version};
+    }
+    return {type: null, verison: version};
 }
